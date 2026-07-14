@@ -24,7 +24,7 @@ git grep -I -lE "[A-Za-z]:[/\\][/\\]?Users[/\\]" $(git rev-list --all)
 ```
 
 Historical note: raw test artifacts originally contained local Windows
-user paths (`<USERPROFILE>/<name>/...`). Before the first push the entire
+user paths (`…/Users/<name>/…`). Before the first push the entire
 git history was rewritten locally (no remote existed, so no force-push
 to a published branch was involved) to replace them with the
 `<USERPROFILE>` placeholder, and all three test/benchmark runners now
