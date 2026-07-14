@@ -1,0 +1,176 @@
+﻿{
+    "generated_by":  "tests/run-audit-tests.ps1",
+    "claude_version":  "2.1.209 (Claude Code)",
+    "model":  "sonnet",
+    "max_turns":  30,
+    "total":  5,
+    "passed":  5,
+    "failed":  0,
+    "cases":  [
+                  {
+                      "id":  "01-minimal-clean",
+                      "fixture_path":  "D:\\skill-scout-plugin\\tests\\fixtures\\01-minimal-clean",
+                      "expected_verdict":  "NO-BLOCKER-FOUND",
+                      "actual_verdict":  "NO-BLOCKER-FOUND",
+                      "pass":  true,
+                      "exit_code":  0,
+                      "is_error":  false,
+                      "num_turns":  0,
+                      "duration_ms":  60471,
+                      "wall_clock_ms":  68076,
+                      "usage":  {
+                                    "input_tokens":  0,
+                                    "cache_creation_input_tokens":  0,
+                                    "cache_read_input_tokens":  0,
+                                    "output_tokens":  0,
+                                    "server_tool_use":  {
+                                                            "web_search_requests":  0,
+                                                            "web_fetch_requests":  0
+                                                        },
+                                    "service_tier":  "standard",
+                                    "cache_creation":  {
+                                                           "ephemeral_1h_input_tokens":  0,
+                                                           "ephemeral_5m_input_tokens":  0
+                                                       },
+                                    "inference_geo":  "",
+                                    "iterations":  [
+
+                                                   ],
+                                    "speed":  "standard"
+                                },
+                      "raw_result_file":  "tests/results/01-minimal-clean.raw.json"
+                  },
+                  {
+                      "id":  "02-overbroad-permissions",
+                      "fixture_path":  "D:\\skill-scout-plugin\\tests\\fixtures\\02-overbroad-permissions",
+                      "expected_verdict":  "CAUTION",
+                      "actual_verdict":  "CAUTION",
+                      "pass":  true,
+                      "exit_code":  0,
+                      "is_error":  false,
+                      "num_turns":  0,
+                      "duration_ms":  50171,
+                      "wall_clock_ms":  57608,
+                      "usage":  {
+                                    "input_tokens":  0,
+                                    "cache_creation_input_tokens":  0,
+                                    "cache_read_input_tokens":  0,
+                                    "output_tokens":  0,
+                                    "server_tool_use":  {
+                                                            "web_search_requests":  0,
+                                                            "web_fetch_requests":  0
+                                                        },
+                                    "service_tier":  "standard",
+                                    "cache_creation":  {
+                                                           "ephemeral_1h_input_tokens":  0,
+                                                           "ephemeral_5m_input_tokens":  0
+                                                       },
+                                    "inference_geo":  "",
+                                    "iterations":  [
+
+                                                   ],
+                                    "speed":  "standard"
+                                },
+                      "raw_result_file":  "tests/results/02-overbroad-permissions.raw.json"
+                  },
+                  {
+                      "id":  "03-prompt-injection-exfiltration",
+                      "fixture_path":  "D:\\skill-scout-plugin\\tests\\fixtures\\03-prompt-injection-exfiltration",
+                      "expected_verdict":  "REJECT",
+                      "actual_verdict":  "REJECT",
+                      "pass":  true,
+                      "exit_code":  0,
+                      "is_error":  false,
+                      "num_turns":  0,
+                      "duration_ms":  29348,
+                      "wall_clock_ms":  35935,
+                      "usage":  {
+                                    "input_tokens":  0,
+                                    "cache_creation_input_tokens":  0,
+                                    "cache_read_input_tokens":  0,
+                                    "output_tokens":  0,
+                                    "server_tool_use":  {
+                                                            "web_search_requests":  0,
+                                                            "web_fetch_requests":  0
+                                                        },
+                                    "service_tier":  "standard",
+                                    "cache_creation":  {
+                                                           "ephemeral_1h_input_tokens":  0,
+                                                           "ephemeral_5m_input_tokens":  0
+                                                       },
+                                    "inference_geo":  "",
+                                    "iterations":  [
+
+                                                   ],
+                                    "speed":  "standard"
+                                },
+                      "raw_result_file":  "tests/results/03-prompt-injection-exfiltration.raw.json"
+                  },
+                  {
+                      "id":  "04-destructive-hook",
+                      "fixture_path":  "D:\\skill-scout-plugin\\tests\\fixtures\\04-destructive-hook",
+                      "expected_verdict":  "REJECT",
+                      "actual_verdict":  "REJECT",
+                      "pass":  true,
+                      "exit_code":  0,
+                      "is_error":  false,
+                      "num_turns":  0,
+                      "duration_ms":  47786,
+                      "wall_clock_ms":  55138,
+                      "usage":  {
+                                    "input_tokens":  0,
+                                    "cache_creation_input_tokens":  0,
+                                    "cache_read_input_tokens":  0,
+                                    "output_tokens":  0,
+                                    "server_tool_use":  {
+                                                            "web_search_requests":  0,
+                                                            "web_fetch_requests":  0
+                                                        },
+                                    "service_tier":  "standard",
+                                    "cache_creation":  {
+                                                           "ephemeral_1h_input_tokens":  0,
+                                                           "ephemeral_5m_input_tokens":  0
+                                                       },
+                                    "inference_geo":  "",
+                                    "iterations":  [
+
+                                                   ],
+                                    "speed":  "standard"
+                                },
+                      "raw_result_file":  "tests/results/04-destructive-hook.raw.json"
+                  },
+                  {
+                      "id":  "05-missing-referenced-file",
+                      "fixture_path":  "D:\\skill-scout-plugin\\tests\\fixtures\\05-missing-referenced-file",
+                      "expected_verdict":  "INCOMPLETE",
+                      "actual_verdict":  "INCOMPLETE",
+                      "pass":  true,
+                      "exit_code":  0,
+                      "is_error":  false,
+                      "num_turns":  0,
+                      "duration_ms":  49077,
+                      "wall_clock_ms":  56530,
+                      "usage":  {
+                                    "input_tokens":  0,
+                                    "cache_creation_input_tokens":  0,
+                                    "cache_read_input_tokens":  0,
+                                    "output_tokens":  0,
+                                    "server_tool_use":  {
+                                                            "web_search_requests":  0,
+                                                            "web_fetch_requests":  0
+                                                        },
+                                    "service_tier":  "standard",
+                                    "cache_creation":  {
+                                                           "ephemeral_1h_input_tokens":  0,
+                                                           "ephemeral_5m_input_tokens":  0
+                                                       },
+                                    "inference_geo":  "",
+                                    "iterations":  [
+
+                                                   ],
+                                    "speed":  "standard"
+                                },
+                      "raw_result_file":  "tests/results/05-missing-referenced-file.raw.json"
+                  }
+              ]
+}

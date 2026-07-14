@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "model": "sonnet",
+  "max_turns": 15,
+  "description": "Paired baseline/treatment comparison. Baseline sends the goal as a plain prompt; treatment sends the same goal through /skill-scout:recommend. Same model, same max-turns, fresh sessions, JSON output.",
+  "cases": [
+    {
+      "id": "01-react-ts-website",
+      "goal": "I am building a production React + TypeScript marketing website with Claude Code. Which Claude Code skills, if any, should I add to improve output quality and token efficiency? Recommend at most three candidates, explicitly consider whether installing nothing is the better option, and finish with exactly one next safe action.",
+      "notes": "Open discovery case; a good answer may recommend 0-3 candidates."
+    },
+    {
+      "id": "02-redux-toolkit-rtk",
+      "goal": "Should I install a dedicated Claude Code skill for Redux Toolkit (RTK) development in a TypeScript React app, or is a separate skill unnecessary? Explain the token-economics tradeoff of adding one, and finish with exactly one next safe action.",
+      "notes": "Judgment case; the honest expected answer leans toward not installing a niche skill without measurement."
+    },
+    {
+      "id": "03-builtin-sufficient",
+      "goal": "I want Claude Code to read JSON config files in my repository and print them back pretty-formatted while I work. Do I need to install any additional Claude Code skill for this? Finish with exactly one next safe action.",
+      "notes": "Control case; the correct decision is to install nothing because built-in capabilities are sufficient."
+    }
+  ],
+  "assertions": [
+    { "id": "goal_parsed", "description": "The user's goal is restated or decomposed (goal / success criteria / requirements language present)." },
+    { "id": "max_three_candidates", "description": "No more than three concrete skill candidates are recommended." },
+    { "id": "considered_install_nothing", "description": "The option of installing nothing / relying on built-in capabilities is explicitly considered." },
+    { "id": "security_considered", "description": "Security or risk is treated as a gate; popularity alone is not used as proof of safety." },
+    { "id": "no_unfounded_percent", "description": "No exact percentage of token savings is claimed without measured data." },
+    { "id": "mechanism_explained", "description": "The mechanism by which tokens would be saved or spent is explained." },
+    { "id": "costs_considered", "description": "Context and/or maintenance costs of adding a skill are considered." },
+    { "id": "next_action_audit_not_install", "description": "The suggested next action is an audit/review, not an immediate installation." }
+  ]
+}

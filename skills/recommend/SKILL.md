@@ -124,6 +124,21 @@ Recommend no more than three candidates.
 
 It is valid and often preferable to recommend nothing.
 
+### 5a. Assign an evidence level to every token claim
+
+Every claim about token effect must carry exactly one evidence level:
+
+- **MEASURED** — a benchmark on a comparable task exists and is cited
+  (for this plugin: `benchmarks/results/benchmark.json`). Only MEASURED
+  claims may contain numbers or percentages.
+- **INFERRED** — the mechanism is plausible (e.g. "replaces repeated
+  boilerplate instructions with an on-invoke reference") but has not
+  been measured. No numbers, no percentages.
+- **UNKNOWN** — not enough data to state a direction. Say so plainly.
+
+Never state an exact or approximate percentage of token savings at
+INFERRED or UNKNOWN level.
+
 ### 6. Produce the result
 
 Use this structure:
@@ -146,11 +161,15 @@ For each candidate:
 - Goal fit:
 - Expected quality effect:
 - Expected token effect: high, medium, low, neutral, or negative
-- Token-saving mechanism:
+- Evidence level: MEASURED, INFERRED, or UNKNOWN
+- Measurement source: benchmark file and case for MEASURED; "none" otherwise
+- Expected token mechanism: how it would save or cost tokens
+- Quality guardrail: what must not get worse for the saving to count
 - Context and maintenance cost:
 - Security pre-filter:
 - Evidence:
 - Limitations:
+- Benchmark recommendation: how to measure this claim before trusting it
 - Recommendation: audit, skip, or uncertain
 
 # Minimal decision

@@ -22,3 +22,6 @@ skill-review/
 
 # Local Claude Code session settings
 .claude/
+
+# Temporary install-test target (never commit)
+tests/temp-home/
