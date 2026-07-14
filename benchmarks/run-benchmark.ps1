@@ -14,7 +14,11 @@
 
 param(
     [string]$Model,
-    [int]$MaxTurns
+    [int]$MaxTurns,
+    # Recompute benchmark.json/.md from existing raw files without invoking
+    # the CLI again (used after fixing result-parsing bugs; the raw data is
+    # never modified).
+    [switch]$Reaggregate
 )
 
 $ErrorActionPreference = "Stop"
@@ -75,9 +79,69 @@ function Test-Assertions([string]$text) {
     return $r
 }
 
+# --- parse one raw result file --------------------------------------------------
+# Token accounting: the top-level `usage` object is EMPTY (all zeros) when a
+# skill runs through `context: fork` + `agent:` — the real consumption is
+# reported per-model in `modelUsage`. So tokens are summed across all entries
+# of `modelUsage` for both arms; the top-level fields are kept as fallback.
+function Parse-Raw([string]$caseId, [string]$arm, [string]$rawPath, [int]$exit, $wallMs) {
+    $entry = [ordered]@{
+        case_id = $caseId; arm = $arm; exit_code = $exit
+        wall_clock_ms = $wallMs
+        raw_result_file = "benchmarks/results/{0}.{1}.raw.json" -f $caseId, $arm
+    }
+    try {
+        $json = Get-Content $rawPath -Raw | ConvertFrom-Json
+        $in = 0; $outT = 0; $cc = 0; $cr = 0; $cost = 0.0
+        $models = @()
+        if ($json.modelUsage) {
+            foreach ($p in $json.modelUsage.PSObject.Properties) {
+                $models += $p.Name
+                $m = $p.Value
+                if ($m.inputTokens) { $in += [long]$m.inputTokens }
+                if ($m.outputTokens) { $outT += [long]$m.outputTokens }
+                if ($m.cacheCreationInputTokens) { $cc += [long]$m.cacheCreationInputTokens }
+                if ($m.cacheReadInputTokens) { $cr += [long]$m.cacheReadInputTokens }
+                if ($m.costUSD) { $cost += [double]$m.costUSD }
+            }
+        }
+        if (($in + $outT + $cc + $cr) -eq 0 -and $json.usage) {
+            $u = $json.usage
+            if ($u.input_tokens) { $in = [long]$u.input_tokens }
+            if ($u.output_tokens) { $outT = [long]$u.output_tokens }
+            if ($u.cache_creation_input_tokens) { $cc = [long]$u.cache_creation_input_tokens }
+            if ($u.cache_read_input_tokens) { $cr = [long]$u.cache_read_input_tokens }
+        }
+        $asserts = Test-Assertions ([string]$json.result)
+        $passed = (@($asserts.Values) | Where-Object { $_ }).Count
+        $entry.is_error = [bool]$json.is_error
+        $entry.num_turns = $json.num_turns
+        $entry.duration_ms = $json.duration_ms
+        $entry.input_tokens = $in
+        $entry.output_tokens = $outT
+        $entry.cache_creation_input_tokens = $cc
+        $entry.cache_read_input_tokens = $cr
+        $entry.total_tokens = $in + $outT + $cc + $cr
+        $entry.cost_usd = [math]::Round($cost, 6)
+        $entry.models = $models
+        $entry.assertions = $asserts
+        $entry.assertions_passed = $passed
+        $entry.assertions_total = $asserts.Count
+        $entry.result_chars = ([string]$json.result).Length
+    } catch {
+        $entry.is_error = $true
+        $entry.parse_error = $_.Exception.Message
+    }
+    return [pscustomobject]$entry
+}
+
 # --- run one arm ---------------------------------------------------------------
 function Invoke-Arm([string]$caseId, [string]$arm, [string]$prompt, [bool]$withPlugin) {
     $rawPath = Join-Path $resultsDir ("{0}.{1}.raw.json" -f $caseId, $arm)
+    if ($Reaggregate) {
+        Write-Host ("--- {0} / {1} (reaggregate from existing raw)" -f $caseId, $arm)
+        return Parse-Raw $caseId $arm $rawPath 0 $null
+    }
     Write-Host ("--- {0} / {1}" -f $caseId, $arm)
     $argList = @("--print", "--output-format", "json", "--no-session-persistence",
                  "--max-turns", $MaxTurns, "--model", $Model)
@@ -89,40 +153,8 @@ function Invoke-Arm([string]$caseId, [string]$arm, [string]$prompt, [bool]$withP
     $stdout = & $claudeExe @argList
     $exit = $LASTEXITCODE
     $sw.Stop()
-    $stdoutText = ($stdout -join "`n")
-    Set-Content -Path $rawPath -Value $stdoutText -Encoding utf8
-
-    $entry = [ordered]@{
-        case_id = $caseId; arm = $arm; exit_code = $exit
-        wall_clock_ms = $sw.ElapsedMilliseconds
-        raw_result_file = "benchmarks/results/{0}.{1}.raw.json" -f $caseId, $arm
-    }
-    try {
-        $json = $stdoutText | ConvertFrom-Json
-        $u = $json.usage
-        $total = 0
-        foreach ($f in @($u.input_tokens, $u.output_tokens, $u.cache_creation_input_tokens, $u.cache_read_input_tokens)) {
-            if ($f) { $total += [long]$f }
-        }
-        $asserts = Test-Assertions ([string]$json.result)
-        $passed = (@($asserts.Values) | Where-Object { $_ }).Count
-        $entry.is_error = [bool]$json.is_error
-        $entry.num_turns = $json.num_turns
-        $entry.duration_ms = $json.duration_ms
-        $entry.input_tokens = $u.input_tokens
-        $entry.output_tokens = $u.output_tokens
-        $entry.cache_creation_input_tokens = $u.cache_creation_input_tokens
-        $entry.cache_read_input_tokens = $u.cache_read_input_tokens
-        $entry.total_tokens = $total
-        $entry.assertions = $asserts
-        $entry.assertions_passed = $passed
-        $entry.assertions_total = $asserts.Count
-        $entry.result_chars = ([string]$json.result).Length
-    } catch {
-        $entry.is_error = $true
-        $entry.parse_error = $_.Exception.Message
-    }
-    return [pscustomobject]$entry
+    Set-Content -Path $rawPath -Value ($stdout -join "`n") -Encoding utf8
+    return Parse-Raw $caseId $arm $rawPath $exit $sw.ElapsedMilliseconds
 }
 
 # --- main loop -------------------------------------------------------------------
@@ -146,6 +178,7 @@ function Get-ArmStats($arm) {
         total_tokens_sum = ($subset | Measure-Object total_tokens -Sum).Sum
         total_tokens_avg = [math]::Round(($subset | Measure-Object total_tokens -Average).Average)
         output_tokens_sum = ($subset | Measure-Object output_tokens -Sum).Sum
+        cost_usd_sum = [math]::Round(($subset | Measure-Object cost_usd -Sum).Sum, 4)
         duration_ms_avg = [math]::Round(($subset | Measure-Object duration_ms -Average).Average)
         num_turns_avg = [math]::Round(($subset | Measure-Object num_turns -Average).Average, 1)
     }
@@ -175,20 +208,40 @@ $md += "- Claude Code: $claudeVersion"
 $md += "- Model: $Model, max-turns: $MaxTurns, fresh session per run, JSON output"
 $md += "- Cases: $($config.cases.Count); arms: baseline (plain prompt) vs treatment (/skill-scout:recommend)"
 $md += ""
-$md += "| case | arm | pass | total tokens | output | cache create | cache read | turns | duration ms |"
-$md += "|---|---|---|---|---|---|---|---|---|"
+$md += "| case | arm | pass | total tokens | input | output | cache create | cache read | cost USD | turns | duration ms |"
+$md += "|---|---|---|---|---|---|---|---|---|---|---|"
 foreach ($r in $runs) {
     if ($r.is_error) {
-        $md += "| $($r.case_id) | $($r.arm) | ERROR | - | - | - | - | - | - |"
+        $md += "| $($r.case_id) | $($r.arm) | ERROR | - | - | - | - | - | - | - | - |"
     } else {
-        $md += "| $($r.case_id) | $($r.arm) | $($r.assertions_passed)/$($r.assertions_total) | $($r.total_tokens) | $($r.output_tokens) | $($r.cache_creation_input_tokens) | $($r.cache_read_input_tokens) | $($r.num_turns) | $($r.duration_ms) |"
+        $md += "| $($r.case_id) | $($r.arm) | $($r.assertions_passed)/$($r.assertions_total) | $($r.total_tokens) | $($r.input_tokens) | $($r.output_tokens) | $($r.cache_creation_input_tokens) | $($r.cache_read_input_tokens) | $($r.cost_usd) | $($r.num_turns) | $($r.duration_ms) |"
     }
 }
+$md += ""
+$md += "Note: token fields are summed across all entries of the CLI's per-model"
+$md += "``modelUsage`` (the top-level ``usage`` object is empty for skills that run"
+$md += "through ``context: fork`` + ``agent:``). ``num_turns`` is 0 for forked runs"
+$md += "because the CLI does not count subagent turns at the top level."
 $md += ""
 $md += "## Aggregates"
 $md += ""
 foreach ($s in @($baselineStats, $treatmentStats)) {
-    $md += "- **$($s.arm)**: $($s.runs) runs, $($s.errors) errors, assertions $($s.assertions_passed)/$($s.assertions_total), avg total tokens $($s.total_tokens_avg), avg duration $($s.duration_ms_avg) ms, avg turns $($s.num_turns_avg)"
+    $md += "- **$($s.arm)**: $($s.runs) runs, $($s.errors) errors, assertions $($s.assertions_passed)/$($s.assertions_total), avg total tokens $($s.total_tokens_avg), sum cost USD $($s.cost_usd_sum), avg duration $($s.duration_ms_avg) ms"
+}
+$md += ""
+$md += "## Data-driven conclusion"
+$md += ""
+if ($baselineStats.runs -gt 0 -and $treatmentStats.runs -gt 0) {
+    $tokenDelta = $treatmentStats.total_tokens_avg - $baselineStats.total_tokens_avg
+    if ($tokenDelta -gt 0) {
+        $md += "- **Token cost**: treatment used MORE tokens on average (+$tokenDelta/run). Token savings are NOT demonstrated by this data."
+    } elseif ($tokenDelta -lt 0) {
+        $md += "- **Token cost**: treatment used fewer tokens on average ($tokenDelta/run) in this small sample; not statistically significant."
+    } else {
+        $md += "- **Token cost**: no average difference observed."
+    }
+    $md += "- **Quality (assertion pass rate)**: baseline $($baselineStats.assertions_passed)/$($baselineStats.assertions_total) vs treatment $($treatmentStats.assertions_passed)/$($treatmentStats.assertions_total)."
+    $md += "- With 3 cases and 1 run per arm, the honest overall verdict on token economics is: **insufficient data to claim savings**."
 }
 $md += ""
 $md += "## Caveat"
