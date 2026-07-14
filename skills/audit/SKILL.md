@@ -3,6 +3,7 @@ name: audit
 description: Perform a read-only security audit of a specific Claude Code skill or plugin repository without installing or executing it.
 argument-hint: <repository-url|owner/repository|local-path>
 disable-model-invocation: true
+user-invocable: true
 context: fork
 agent: skill-scout:auditor
 disallowed-tools:
@@ -233,6 +234,7 @@ State only one of:
 - Reject this candidate;
 - Fix the listed issues and audit again;
 - Perform manual review;
-- No installation action is available in version 0.1.0.
+- Installation is a separate decision the user makes explicitly; this
+  audit does not authorize it.
 
 Never output an installation command or Plan ID.

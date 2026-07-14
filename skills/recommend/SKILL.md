@@ -3,6 +3,7 @@ name: recommend
 description: Analyze a concrete goal and recommend the smallest useful set of Claude Code skills without installing, executing, or modifying anything.
 argument-hint: <goal>
 disable-model-invocation: true
+user-invocable: true
 context: fork
 agent: skill-scout:researcher
 disallowed-tools:

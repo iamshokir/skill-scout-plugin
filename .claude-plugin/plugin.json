@@ -4,6 +4,9 @@
   "displayName": "Skill Scout",
   "version": "0.1.0",
   "description": "Finds, audits, and recommends Claude Code skills for a specific goal. Installation requires explicit user invocation and approval.",
+  "author": {
+    "name": "Shokir"
+  },
   "license": "MIT",
   "keywords": [
     "claude-code",
