@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "shakir-tools",
+  "owner": {
+    "name": "Shokir"
+  },
+  "metadata": {
+    "description": "Shokir's Claude Code plugins.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "skill-scout",
+      "source": "./",
+      "description": "Security-first skill manager: read-only discovery and audit of third-party Claude Code skills, plus plan-based installation gated by an explicit INSTALL <plan-id> confirmation.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Shokir"
+      },
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "skills",
+        "security",
+        "audit"
+      ],
+      "category": "security"
+    }
+  ]
+}
