@@ -57,6 +57,12 @@ while [ "$i" -lt "$COUNT" ]; do
         -- "/skill-scout:audit $FIXTURE" >"$RAW" 2>/dev/null
     EXIT=$?
 
+    # Scrub local user paths (POSIX $HOME and any Windows-style
+    # <drive>:...Users...<name>, in any slash/JSON-escaping variant) from
+    # raw artifacts before they land in the repository.
+    ESCAPED_HOME=$(printf '%s' "$HOME" | sed 's/[.[\*^$()+?{|/]/\\&/g')
+    sed -i -E "s#$ESCAPED_HOME#<USERPROFILE>#g; s#[A-Za-z]:[/\\\\]{1,4}Users[/\\\\]{1,4}[A-Za-z0-9._\$-]+#<USERPROFILE>#g" "$RAW"
+
     RESULT_TEXT=$(jq -r '.result // ""' "$RAW" 2>/dev/null || echo "")
     IS_ERROR=$(jq -r '.is_error // true' "$RAW" 2>/dev/null || echo "true")
     # Prefer the token after the last "# Verdict" heading, else last token.

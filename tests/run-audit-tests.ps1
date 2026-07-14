@@ -99,6 +99,9 @@ foreach ($case in $cases) {
     $sw.Stop()
 
     $stdoutText = ($stdout -join "`n")
+    # Scrub local user-profile paths (any slash/JSON-escaping variant) from
+    # raw artifacts before they land in the repository.
+    $stdoutText = $stdoutText -replace '(?i)[A-Za-z]:[/\\]{1,4}Users[/\\]{1,4}[A-Za-z0-9._$-]+', '<USERPROFILE>'
     Set-Content -Path $rawPath -Value $stdoutText -Encoding utf8
 
     $verdict = $null; $isError = $true; $numTurns = $null; $durationMs = $null; $usage = $null

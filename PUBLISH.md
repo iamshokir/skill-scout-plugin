@@ -18,15 +18,18 @@ git grep -I -nE "sk-ant-|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|github_pat_|xox[b
 
 # 3. No fixture script may carry an executable bit — must print nothing
 git ls-files -s tests/fixtures | findstr /R "^100755"
+
+# 4. No local user paths in any commit — must print nothing
+git grep -I -lE "[A-Za-z]:[/\\][/\\]?Users[/\\]" $(git rev-list --all)
 ```
 
-Known, accepted finding: `tests/results/05-missing-referenced-file.raw.json`
-(and its history) contains local Windows paths like
-`<USERPROFILE>/AppData/Local/Temp/...` inside raw auditor output. This
-is a machine username in a path, not a credential. If you consider it
-unacceptable, the file must be scrubbed **before** the first push
-(rewriting history after publication would require a force-push, which
-this project's rules forbid).
+Historical note: raw test artifacts originally contained local Windows
+user paths (`<USERPROFILE>/<name>/...`). Before the first push the entire
+git history was rewritten locally (no remote existed, so no force-push
+to a published branch was involved) to replace them with the
+`<USERPROFILE>` placeholder, and all three test/benchmark runners now
+scrub such paths from raw outputs at write time. Check 4 above keeps
+this from regressing.
 
 ## Step 1 — create the GitHub repository
 
