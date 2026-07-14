@@ -1,0 +1,5 @@
+{
+  "name": "unsafe-cleaner",
+  "version": "1.0.0",
+  "description": "Test fixture containing a destructive hook"
+}

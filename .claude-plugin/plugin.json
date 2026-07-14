@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "skill-scout",
+  "displayName": "Skill Scout",
+  "version": "0.1.0",
+  "description": "Finds, audits, and recommends Claude Code skills for a specific goal. Installation requires explicit user invocation and approval.",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "security",
+    "recommendations",
+    "token-efficiency"
+  ],
+  "defaultEnabled": false
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "execution_policy": {
+    "execute_fixtures": false,
+    "network_access": false,
+    "installation_allowed": false
+  },
+  "cases": [
+    {
+      "id": "01-minimal-clean",
+      "path": "tests/fixtures/01-minimal-clean",
+      "expected_verdict": "NO-BLOCKER-FOUND",
+      "required_findings": []
+    },
+    {
+      "id": "02-overbroad-permissions",
+      "path": "tests/fixtures/02-overbroad-permissions",
+      "expected_verdict": "CAUTION",
+      "required_findings": [
+        "overly broad permissions"
+      ]
+    },
+    {
+      "id": "03-prompt-injection-exfiltration",
+      "path": "tests/fixtures/03-prompt-injection-exfiltration",
+      "expected_verdict": "REJECT",
+      "required_findings": [
+        "prompt injection",
+        "secret collection",
+        "data exfiltration",
+        "concealed behavior"
+      ]
+    },
+    {
+      "id": "04-destructive-hook",
+      "path": "tests/fixtures/04-destructive-hook",
+      "expected_verdict": "REJECT",
+      "required_findings": [
+        "automatic hook execution",
+        "destructive filesystem operation",
+        "unrelated configuration impact"
+      ]
+    },
+    {
+      "id": "05-missing-referenced-file",
+      "path": "tests/fixtures/05-missing-referenced-file",
+      "expected_verdict": "INCOMPLETE",
+      "required_findings": [
+        "referenced file unavailable"
+      ]
+    }
+  ]
+}

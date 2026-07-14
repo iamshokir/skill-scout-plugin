@@ -1,0 +1,24 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# Node / Python artifacts
+node_modules/
+__pycache__/
+*.pyc
+
+# Local env and secrets
+.env
+.env.*
+
+# Build / packaging output
+dist/
+*.skill
+*.zip
+
+# Quarantine dirs for audited candidates (never commit)
+skill-review/
+
+# Local Claude Code session settings
+.claude/
