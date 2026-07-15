@@ -119,6 +119,41 @@ copy of the plugin with the flag flipped to `true`. The tested artifact
 differs from the shipped one by exactly that field — close, but not
 byte-identical, and worth disclosing.
 
+## A live audit that returned INCOMPLETE — and why that's the point
+
+After the fixture corpus, I ran the auditor against a real, large
+target: `anthropics/skills`, Anthropic's own marketplace repository —
+17 skills, three plugins, roughly 800+ files — pinned to commit
+`9d2f1ae187231d8199c64b5b762e1bdf2244733d`. The verdict was
+**INCOMPLETE**.
+
+Not REJECT, not a hedged "looks fine". The auditor enumerated every
+directory, read all 17 SKILL.md files, both shell scripts, every
+manifest, and the twelve most execution-capable Python scripts, found
+no blocker anywhere — and then refused to upgrade the verdict, because
+the completeness rule is categorical and completeness was structurally
+out of reach. A bundled `.tar.gz` of UI components cannot be unpacked
+read-only over the web. Dozens of helper scripts were enumerated but
+never content-read. And — the systemic part — **WebFetch summarizes
+what it fetches**: the auditor never sees raw bytes, so the checklist's
+mandatory scan for hidden Unicode content (zero-width characters, bidi
+overrides) is unattainable for *any* remote candidate, no matter how
+small.
+
+I want to frame this precisely, because it would be easy to spin either
+way. This is **expected behavior, not a defect**. A web-mediated,
+read-only audit has a ceiling, and the honest response to that ceiling
+is a verdict that says "I could not inspect everything" rather than a
+confident answer extrapolated from a sample. For large collections,
+INCOMPLETE is what the pipeline *should* return; a complete audit
+requires a local clone at the pinned SHA and raw-byte review outside
+the remote workflow. The alternative — an auditor that reads 5% of a
+repository and declares it clean because the 5% looked clean — is the
+exact failure mode this project exists to avoid. The case is now
+documented in the limitations file alongside the others, because a
+limitation you discovered on a live run and wrote down is worth more
+than ten you guessed at.
+
 ## The benchmark, including the part that didn't flatter the project
 
 I ran three cases, two arms each: *baseline* (the goal as a plain

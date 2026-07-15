@@ -86,3 +86,38 @@ not remove that risk.
 Requires Claude Code **2.1.209+**. Older versions may ignore
 `defaultEnabled: false` (enabling the plugin immediately on install) and
 may interpret frontmatter permission fields differently.
+
+## 10. Remote audits cannot see raw bytes — INCOMPLETE is the expected verdict for large collections
+
+The `audit` workflow inspects remote repositories exclusively through
+WebSearch and WebFetch (by design: nothing is cloned, downloaded, or
+executed). WebFetch returns **summarized page content, not raw bytes**.
+Two consequences follow, and both are expected behavior, not defects:
+
+- **Byte-level checks are unattainable for any remote candidate.** The
+  security checklist's mandatory scan for hidden Unicode content
+  (zero-width characters, bidirectional overrides) requires raw bytes
+  that the summarization layer never exposes. The auditor also cannot
+  verify that a fetched file was not truncated or paraphrased, and
+  cannot unpack binary archives.
+- **Large collections will verdict INCOMPLETE.** The workflow's
+  completeness rule is categorical: if the complete relevant file set
+  cannot be inspected, the verdict must be `INCOMPLETE` — and for a
+  repository with hundreds of files, web-mediated inspection cannot
+  reach completeness. An honest `INCOMPLETE` on a well-known repository
+  is the pipeline working as designed, not failing.
+
+A complete audit of such a candidate requires a **local clone at the
+pinned commit SHA**, followed by raw-byte review (including the hidden-
+character scan) outside this plugin's read-only remote workflow.
+
+**Documented case (2026-07-15):** a live audit of `anthropics/skills`
+(collection of 17 skills, ~800+ files) at pinned commit
+`9d2f1ae187231d8199c64b5b762e1bdf2244733d` returned `INCOMPLETE`. No
+blocker was found in the risk-prioritized inspected subset (all 17
+SKILL.md files, both shell scripts, all manifests, 12 highest-capability
+Python scripts); the verdict was forced by an uninspectable bundled
+`.tar.gz` archive, dozens of unread scripts, and the impossibility of
+raw-byte checks through WebFetch. Had completeness been achievable, the
+observed material pointed to at most `CAUTION` — the completeness rule
+correctly refused to let the auditor guess the rest.
