@@ -172,7 +172,7 @@ differently).
 **Install** — from the `shakir-tools` marketplace in this repo:
 
 ```
-/plugin marketplace add <owner>/skill-scout-plugin
+/plugin marketplace add iamshokir/skill-scout-plugin
 /plugin install skill-scout@shakir-tools
 ```
 

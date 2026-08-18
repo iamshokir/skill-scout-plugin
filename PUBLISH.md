@@ -1,13 +1,18 @@
 # Publishing checklist
 
-Status as of 2026-07-14: **NOT published.** The repository has no git
-remote, and the GitHub CLI (`gh`) is not installed on this machine.
-Everything below is the exact sequence to publish; nothing in it has
-been executed past step 0.
+Status: **PUBLISHED 2026-08-18** at
+<https://github.com/iamshokir/skill-scout-plugin> — public, MIT, default
+branch `main`, tag `v0.1.0`, GitHub release "Skill Scout 0.1.0".
+Verified by `git ls-remote origin main` returning the same SHA as the
+local HEAD (`43cde13`).
 
-## Step 0 — pre-push verification (already done, re-run before pushing)
+Steps 0-3 and 5 below were executed on 2026-08-18. The file is retained
+as the reproducible procedure and, more importantly, as the **pre-push
+checklist in step 0 that must be re-run before every future push**.
 
-All three checks passed on 2026-07-14:
+## Step 0 — pre-push verification (re-run before every push)
+
+All four checks passed on 2026-08-18, immediately before the first push:
 
 ```powershell
 # 1. Official validator, strict mode — must print "Validation passed"
@@ -31,28 +36,26 @@ to a published branch was involved) to replace them with the
 scrub such paths from raw outputs at write time. Check 4 above keeps
 this from regressing.
 
-## Step 1 — create the GitHub repository
+## Step 1 — create the GitHub repository (done 2026-08-18)
 
 Option A, in a browser: https://github.com/new →
 name `skill-scout-plugin`, public, **no** auto-generated README/license
 (the repo already has both), create.
 
-Option B, with gh (if you install it later):
+Option B, with gh — **this is what was actually used**:
 
 ```powershell
-winget install GitHub.cli
-gh auth login
-gh repo create skill-scout-plugin --public --source . --push
-# gh --push does steps 2–3 for you; skip them if you used it.
+gh repo create skill-scout-plugin --public --source . --remote origin --push --description "<short description>"
+# gh --push does steps 2-3 for you; skip them if you used it.
 ```
 
-## Step 2 — add the remote
+## Step 2 — add the remote (done 2026-08-18)
 
 ```powershell
 git remote add origin https://github.com/<your-username>/skill-scout-plugin.git
 ```
 
-## Step 3 — push (no force flags, ever)
+## Step 3 — push (no force flags, ever) (done 2026-08-18)
 
 ```powershell
 git push -u origin main
@@ -70,7 +73,7 @@ claude
 Then confirm in `/plugin` that skill-scout appears **disabled** by
 default (`defaultEnabled: false`), and enable it manually.
 
-## Step 5 — tag the release
+## Step 5 — tag the release (done 2026-08-18)
 
 ```powershell
 git tag -a v0.1.0 -m "Skill Scout 0.1.0"
@@ -86,4 +89,5 @@ Optionally create a GitHub release from tag v0.1.0 whose notes are the
 - No editing of published history to remove the path-in-artifact finding
   (decide before the first push).
 - Do not claim in any doc that the plugin is published until
-  `git ls-remote origin main` succeeds.
+  `git ls-remote origin main` succeeds. (It did, on 2026-08-18; that is
+  the only basis for the PUBLISHED status at the top of this file.)

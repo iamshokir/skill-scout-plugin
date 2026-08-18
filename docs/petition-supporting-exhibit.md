@@ -15,10 +15,10 @@ publication, adoption, or recognition that has not actually occurred.*
 - **Author:** Shokir (sole author of all code, tests, and
   documentation)
 - **Version at time of writing:** 0.1.0, completed 2026-07-14
-- **Publication status as of 2026-07-14:** not yet published; the
-  repository is complete locally, passes the official plugin validator
-  in strict mode, and a documented publication procedure (PUBLISH.md)
-  is prepared.
+- **Publication status:** published 2026-08-18 as a public repository
+  at <https://github.com/iamshokir/skill-scout-plugin> (MIT), tagged
+  `v0.1.0` with a corresponding GitHub release. Passes the official
+  Claude Code plugin validator in strict mode.
 
 ## What the software does (factual description)
 
@@ -86,7 +86,10 @@ manifest field due to a CLI constraint.
   token-economics analysis, limitations, security policy, contribution
   guidelines.
 - A draft technical article describing the design and the measured
-  results (docs/medium-article.md), unpublished as of this writing.
+  results (docs/medium-article.md). It is included in the public
+  repository, but has not been submitted to or accepted by any
+  publication.
 
-*Prepared 2026-07-14. Statements about status are accurate as of that
-date and should be re-verified against the repository before use.*
+*Prepared 2026-07-14; publication status updated 2026-08-18.
+Statements about status are accurate as of the later date and should be
+re-verified against the repository before use.*
